@@ -191,9 +191,9 @@
   justify-content: center;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .blessings-stage {
-    padding: 70px 14px 36px;
+    padding: calc(68px + env(safe-area-inset-top, 0px)) 14px calc(92px + env(safe-area-inset-bottom, 0px));
     align-items: flex-start;
   }
 

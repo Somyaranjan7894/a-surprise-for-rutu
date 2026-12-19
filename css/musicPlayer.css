@@ -1,13 +1,15 @@
 /* ==========================================================================
    Persistent Floating Background Music Player
-   Matches both Rose-Velvet (Pages 1, 2, 3, 5) and Golden (Pages 4, 6) themes.
+   - Desktop: Sleek single-row bottom-right glass pill (Rose & Gold themes)
+   - Mobile: Ultra-compact bottom-right pill (max 248px x 58px collapsed) with
+     smooth expand/collapse drawer for Volume & Replay above Android safe area
    ========================================================================== */
 
 .music-player-root {
   --mp-accent: #f4b3ca;
-  --mp-accent-soft: rgba(244, 179, 202, 0.24);
-  --mp-accent-glow: rgba(244, 179, 202, 0.36);
-  --mp-border: rgba(255, 224, 236, 0.2);
+  --mp-accent-soft: rgba(244, 179, 202, 0.22);
+  --mp-accent-glow: rgba(244, 179, 202, 0.38);
+  --mp-border: rgba(255, 214, 230, 0.24);
   --mp-bg: rgba(14, 10, 18, 0.78);
   --mp-text: #fff5f8;
   --mp-muted: rgba(245, 224, 232, 0.66);
@@ -19,16 +21,15 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
   font-family: var(--font-sans, "Segoe UI", system-ui, sans-serif);
   pointer-events: none;
 }
 
 .music-player-root[data-theme="gold"] {
   --mp-accent: #e8c06e;
-  --mp-accent-soft: rgba(232, 192, 110, 0.24);
+  --mp-accent-soft: rgba(232, 192, 110, 0.22);
   --mp-accent-glow: rgba(232, 192, 110, 0.38);
-  --mp-border: rgba(247, 214, 148, 0.26);
+  --mp-border: rgba(247, 214, 148, 0.28);
   --mp-bg: rgba(20, 13, 8, 0.82);
   --mp-text: #fdf4e3;
   --mp-muted: rgba(247, 228, 192, 0.68);
@@ -38,31 +39,45 @@
   pointer-events: auto;
 }
 
-/* Main Floating Pill Bar */
+/* Desktop Single-Row Pill Bar */
 .music-player-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px 7px 10px;
+  padding: 7px 13px 7px 11px;
   border-radius: 999px;
   background: var(--mp-bg);
   border: 1px solid var(--mp-border);
   box-shadow:
-    0 12px 34px rgba(0, 0, 0, 0.62),
+    0 12px 32px rgba(0, 0, 0, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   will-change: transform;
   color: var(--mp-text);
   transition:
     border-color 240ms ease,
+    border-radius 260ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 240ms ease,
-    opacity 220ms ease,
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 240ms ease,
+    padding 240ms ease;
 }
 
 .music-player-bar:hover {
   border-color: var(--mp-accent);
+}
+
+.music-primary-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.music-extra-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Subtle Animated 3-Bar Equalizer Icon */
@@ -71,8 +86,8 @@
   align-items: flex-end;
   justify-content: center;
   gap: 2px;
-  width: 18px;
-  height: 15px;
+  width: 16px;
+  height: 14px;
   flex-shrink: 0;
 }
 
@@ -127,6 +142,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  flex-shrink: 0;
 }
 
 .mp-icon-btn {
@@ -141,6 +157,7 @@
   color: var(--mp-text);
   cursor: pointer;
   padding: 0;
+  flex-shrink: 0;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -156,7 +173,7 @@
 }
 
 .mp-icon-btn:active:not(:disabled) {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .mp-icon-btn:disabled {
@@ -165,8 +182,8 @@
 }
 
 .mp-icon-btn--play {
-  width: 30px;
-  height: 30px;
+  width: 31px;
+  height: 31px;
   background: var(--mp-accent-soft);
   border-color: var(--mp-border);
   color: var(--mp-text);
@@ -185,13 +202,29 @@
   display: block;
 }
 
-/* Track Meta (Current Song Title + Chapter Subtitle) */
+/* Subtle invitation glow when browser autoplay requires a visitor tap */
+.music-player-root.is-needs-gesture .mp-icon-btn--play {
+  border-color: var(--mp-accent);
+  box-shadow: 0 0 16px var(--mp-accent-glow);
+  animation: mpGesturePulse 2s ease-in-out infinite;
+}
+
+@keyframes mpGesturePulse {
+  0%, 100% {
+    box-shadow: 0 0 6px var(--mp-accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 18px var(--mp-accent-glow);
+  }
+}
+
+/* Track Title & Subtitle */
 .music-meta {
   display: flex;
   flex-direction: column;
-  min-width: 82px;
-  max-width: 152px;
-  padding: 0 4px;
+  min-width: 72px;
+  max-width: 156px;
+  padding: 0 2px;
   overflow: hidden;
 }
 
@@ -221,17 +254,17 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding-left: 4px;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .music-volume-slider {
   -webkit-appearance: none;
   appearance: none;
-  width: 62px;
+  width: 64px;
   height: 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
   outline: none;
   cursor: pointer;
 }
@@ -239,8 +272,8 @@
 .music-volume-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--mp-accent);
   box-shadow: 0 0 8px var(--mp-accent-glow);
@@ -249,12 +282,12 @@
 }
 
 .music-volume-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.18);
+  transform: scale(1.15);
 }
 
 .music-volume-slider::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: none;
   background: var(--mp-accent);
@@ -262,101 +295,177 @@
   cursor: pointer;
 }
 
-/* Mobile Compact Toggle FAB (hidden on desktop) */
-.music-mobile-fab {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--mp-bg);
-  border: 1px solid var(--mp-border);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--mp-text);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 200ms ease, transform 180ms ease;
-}
-
-/* Subtle invitation glow when browser autoplay requires a visitor tap */
-.music-player-root.is-needs-gesture .mp-icon-btn--play,
-.music-player-root.is-needs-gesture .music-mobile-fab {
-  border-color: var(--mp-accent);
-  box-shadow: 0 0 18px var(--mp-accent-glow);
-  animation: mpGesturePulse 2s ease-in-out infinite;
-}
-
-@keyframes mpGesturePulse {
-  0%, 100% {
-    box-shadow: 0 0 8px var(--mp-accent-soft);
-  }
-  50% {
-    box-shadow: 0 0 20px var(--mp-accent-glow);
-  }
-}
-
-.music-mobile-fab:hover {
-  border-color: var(--mp-accent);
-}
-
-.music-mobile-fab:active {
-  transform: scale(0.94);
-}
-
-.music-collapse-btn {
+/* Desktop hides mobile-only expand/collapse & secondary replay icon */
+.music-expand-btn,
+.music-collapse-btn,
+.music-replay-mobile {
   display: none;
 }
 
-/* Mobile Portrait & Landscape Layout: Docked neatly below topbar (top-right) so bottom CTAs & artwork stay 100% unobstructed */
+/* ==========================================================================
+   Android & Mobile Responsive Compact Bottom-Right Pill (<= 768px or Landscape)
+   - Collapsed: ~238px max-width, ~56px height, fixed bottom-right above safe area
+   - Expanded: Smoothly reveals Volume + Replay + Collapse without pausing music
+   ========================================================================== */
 @media (max-width: 768px), (max-height: 500px) {
   .music-player-root {
-    top: calc(56px + env(safe-area-inset-top, 0px));
     right: calc(12px + env(safe-area-inset-right, 0px));
-    bottom: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    top: auto;
     max-width: calc(100vw - 24px);
-  }
-
-  .music-mobile-fab {
-    display: inline-flex;
   }
 
   .music-player-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: auto;
+    max-width: min(246px, calc(100vw - 24px));
+    min-height: 54px;
+    padding: 8px 10px 8px 11px;
+    border-radius: 28px;
+    background: rgba(14, 10, 18, 0.84);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.68),
+      0 0 0 1px rgba(244, 179, 202, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .music-player-root[data-theme="gold"] .music-player-bar {
+    background: rgba(20, 13, 8, 0.86);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.68),
+      0 0 0 1px rgba(232, 192, 110, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .music-primary-row {
+    gap: 7px;
+    min-height: 36px;
+  }
+
+  .music-replay-desktop {
     display: none;
-    border-radius: 18px;
-    padding: 9px 11px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    max-width: calc(100vw - 24px);
-    gap: 6px;
-  }
-
-  .music-player-root.is-mobile-open .music-player-bar {
-    display: flex;
-  }
-
-  .music-player-root.is-mobile-open .music-mobile-fab {
-    display: none;
-  }
-
-  .music-collapse-btn {
-    display: inline-flex;
   }
 
   .music-meta {
-    max-width: 132px;
+    flex: 1 1 auto;
+    min-width: 60px;
+    max-width: 118px;
+    cursor: pointer;
+  }
+
+  .music-track-title {
+    font-size: 11.5px;
+  }
+
+  .music-track-sub {
+    font-size: 9px;
+  }
+
+  .music-expand-btn {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    color: var(--mp-accent);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .music-collapse-btn {
+    display: none;
+    width: 28px;
+    height: 28px;
+    color: var(--mp-accent);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  /* Smoothly collapsed extra controls drawer */
+  .music-extra-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding-top: 0;
+    margin-top: 0;
+    border-top: 1px solid transparent;
+    pointer-events: none;
+    transition:
+      max-height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease,
+      padding-top 240ms ease,
+      margin-top 240ms ease,
+      border-color 220ms ease;
+  }
+
+  .music-replay-mobile {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.06);
   }
 
   .music-volume-wrap {
+    flex: 1 1 auto;
     border-left: none;
     padding-left: 0;
+    gap: 6px;
   }
 
   .music-volume-slider {
-    width: 68px;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 84px;
+    height: 5px;
+  }
+
+  /* Expanded state */
+  .music-player-root.is-mobile-open .music-player-bar {
+    max-width: min(260px, calc(100vw - 24px));
+    border-radius: 18px;
+    padding: 10px 12px 11px;
+    border-color: var(--mp-accent);
+  }
+
+  .music-player-root.is-mobile-open .music-meta {
+    max-width: 140px;
+  }
+
+  .music-player-root.is-mobile-open .music-expand-btn {
+    display: none;
+  }
+
+  .music-player-root.is-mobile-open .music-collapse-btn {
+    display: inline-flex;
+  }
+
+  .music-player-root.is-mobile-open .music-extra-row {
+    max-height: 48px;
+    opacity: 1;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top-color: rgba(255, 255, 255, 0.1);
+    pointer-events: auto;
+  }
+}
+
+/* Extra-compact height on short Android landscape screens */
+@media (max-height: 500px) and (orientation: landscape) {
+  .music-player-root {
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .music-player-bar {
+    min-height: 44px;
+    padding: 5px 9px;
+    max-width: 215px;
+  }
+
+  .music-track-sub {
+    display: none;
   }
 }
 
@@ -367,8 +476,8 @@
   }
 
   .music-player-bar,
-  .mp-icon-btn,
-  .music-mobile-fab {
+  .music-extra-row,
+  .mp-icon-btn {
     transition-duration: 60ms !important;
   }
 }

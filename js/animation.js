@@ -290,18 +290,22 @@ export function initializeParticles(state, matrix, layout, renderConfig) {
   const formationEndMs = totalMs * state.config.stages.formationEnd;
   const formationWindowMs = Math.max(800, formationEndMs - formationStartMs);
 
-  // Adaptive per-particle flight duration: sleeker in ULTRA so active flight density stays crisp
-  const baseFlightRatio = count > 60000 ? 0.24 : count > 30000 ? 0.28 : 0.32;
-  const baseFlightMs = Math.max(550, Math.min(2400, formationWindowMs * baseFlightRatio));
-  const maxDelaySpanMs = Math.max(300, formationWindowMs - baseFlightMs * 1.18);
+  // Adaptive per-particle flight duration: smoother, broader flight overlap avoids blocky pop-ins
+  const baseFlightRatio = count > 60000 ? 0.29 : count > 30000 ? 0.33 : 0.36;
+  const baseFlightMs = Math.max(620, Math.min(2800, formationWindowMs * baseFlightRatio));
+  const maxDelaySpanMs = Math.max(300, formationWindowMs - baseFlightMs * 1.24);
 
   // Focal origin near upper-center face/eyes for organic wave crystallization
-  const focalX = logicalW * 0.52;
-  const focalY = logicalH * 0.34;
+  const focalX = logicalW * 0.51;
+  const focalY = logicalH * 0.35;
+  const faceRx = Math.max(1, logicalW * 0.25);
+  const faceRy = Math.max(1, logicalH * 0.23);
   const maxDist = Math.hypot(
     Math.max(focalX, logicalW - focalX),
     Math.max(focalY, logicalH - focalY)
   );
+  const edgeSalienceBuf =
+    matrix.buffers && matrix.buffers.edgeSalience ? matrix.buffers.edgeSalience : null;
 
   // Deterministic ambient candidate pool (biased gently toward visible bright/midtone cells)
   const ambientCount = Math.min(count, state.config.ambientGlyphCount);
@@ -416,14 +420,23 @@ export function initializeParticles(state, matrix, layout, renderConfig) {
       driftPhase[idx] = rand() * Math.PI * 2;
       driftAmp[idx] = 4 + rand() * 14;
 
-      // Natural wave-like delay: radial bloom from face + gentle diagonal sweep + organic jitter
+      // Facial-feature-priority progressive wave:
+      // 1) High-salience contours around eyes, eyebrows, nose, lips & earrings lead smoothly
+      // 2) Facial skin midtones & hair waves crystallize outward naturally
+      // 3) Clothing & warm background settle around the completed likeness with broad organic jitter
       const radialDist = Math.hypot(dx - focalX, dy - focalY) / Math.max(1, maxDist);
-      const diagonalWave = normY * 0.55 + normX * 0.45;
-      const waveFactor = radialDist * 0.52 + diagonalWave * 0.30 + rand() * 0.18;
-      const pSpeed = 0.86 + rand() * 0.28;
+      const diagonalWave = normY * 0.52 + normX * 0.48;
+      const fx = (dx - focalX) / faceRx;
+      const fy = (dy - focalY) / faceRy;
+      const faceAffinity = Math.exp(-0.5 * (fx * fx + fy * fy));
+      const salience = edgeSalienceBuf ? edgeSalienceBuf[idx] / 255 : 0;
+      const featureLead = salience * (0.12 + 0.20 * faceAffinity) + faceAffinity * 0.08;
+      const rawWave = radialDist * 0.48 + diagonalWave * 0.26 + rand() * 0.26 - featureLead;
+      const waveFactor = Math.min(1, Math.max(0, rawWave * 1.06));
+      const pSpeed = 0.85 + rand() * 0.30;
 
       speed[idx] = pSpeed;
-      delay[idx] = formationStartMs + Math.min(1, Math.max(0, waveFactor)) * maxDelaySpanMs;
+      delay[idx] = formationStartMs + waveFactor * maxDelaySpanMs;
       duration[idx] = baseFlightMs / pSpeed;
       progress[idx] = 0;
       settledAt[idx] = -1;
@@ -914,9 +927,9 @@ export function renderAnimationFrame(state, targetCtx) {
       const b = p.b[idx];
       if (r === 0 && g === 0 && b === 0) continue;
 
-      // Subtle mid-flight luminance breath (gentle +10% peak, no harsh flashing)
+      // Subtle mid-flight luminance breath (gentle +7% peak, no harsh flashing)
       const prog = p.progress[idx];
-      const breath = 1 + 0.1 * Math.sin(prog * Math.PI);
+      const breath = 1 + 0.07 * Math.sin(prog * Math.PI);
       const cr = Math.min(255, Math.round(r * breath));
       const cg = Math.min(255, Math.round(g * breath));
       const cb = Math.min(255, Math.round(b * breath));
@@ -940,11 +953,11 @@ export function renderAnimationFrame(state, targetCtx) {
       const b = p.b[idx];
       if (r + g + b < 30) continue;
 
-      const gr = Math.min(255, Math.round(r + (255 - r) * 0.35 * decay));
-      const gg = Math.min(255, Math.round(g + (255 - g) * 0.35 * decay));
-      const gb = Math.min(255, Math.round(b + (255 - b) * 0.35 * decay));
+      const gr = Math.min(255, Math.round(r + (255 - r) * 0.24 * decay));
+      const gg = Math.min(255, Math.round(g + (255 - g) * 0.24 * decay));
+      const gb = Math.min(255, Math.round(b + (255 - b) * 0.24 * decay));
 
-      ctx.globalAlpha = 0.55 * decay;
+      ctx.globalAlpha = 0.42 * decay;
       ctx.fillStyle = getRgb(cache, gr, gg, gb);
       ctx.fillText(p.rampChars[p.charIdx[idx]], p.destX[idx], p.destY[idx]);
     }

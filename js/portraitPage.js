@@ -9,7 +9,6 @@
 import {
   CHARACTER_RAMPS,
   DEFAULT_SOURCE_IMAGE_PATH,
-  QUALITY_PRESETS,
 } from './config.js';
 import {
   loadImage,
@@ -37,6 +36,55 @@ import {
 
 const FORMATION_DURATION_MS = 17500;
 
+/**
+ * Selects an adaptive high-detail ASCII portrait preset tailored to device class:
+ * - Desktop: ultra-crisp 320-column grid with tight 0.65 row packing (~89k glyphs)
+ *   eliminating horizontal scanlines while giving razor-sharp facial features.
+ * - Mobile / mid-range Android: balanced 260-column grid with tight 0.65 row packing
+ *   (~59k glyphs) — noticeably sharper facial rows than previous HIGH while keeping
+ *   mobile formation animation silky smooth.
+ */
+function resolveDevicePortraitPreset() {
+  const narrowViewport = Math.min(window.innerWidth || 1280, window.innerHeight || 800) <= 768;
+  const coarsePointer =
+    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  const lowCores =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.hardwareConcurrency === 'number' &&
+    navigator.hardwareConcurrency <= 4;
+  const isMobileClass = narrowViewport || coarsePointer || lowCores;
+
+  if (isMobileClass) {
+    return {
+      tier: 'MOBILE_HD',
+      density: 240,
+      glyphAspectRatio: 0.65,
+      fontSize: 6.8,
+      charSpacing: 1.0,
+      colorIntensity: 1.05,
+      blackCanvasGain: 1.26,
+      shadowGamma: 0.89,
+      colorQuantizeBits: 6,
+      maxDevicePixelRatio: 2,
+      maxActiveFlyingDraw: 2600,
+    };
+  }
+
+  return {
+    tier: 'DESKTOP_ULTRA_HD',
+    density: 320,
+    glyphAspectRatio: 0.65,
+    fontSize: 6.4,
+    charSpacing: 1.0,
+    colorIntensity: 1.05,
+    blackCanvasGain: 1.26,
+    shadowGamma: 0.89,
+    colorQuantizeBits: 6,
+    maxDevicePixelRatio: 2,
+    maxActiveFlyingDraw: 4800,
+  };
+}
+
 export function mount(options = {}) {
   const canvas = document.getElementById('portraitCanvas');
   const stage = document.getElementById('portraitStage');
@@ -49,8 +97,12 @@ export function mount(options = {}) {
   const replayTopBtn = document.getElementById('replayPortraitTopBtn');
   const replayBtn = document.getElementById('replayPortraitBtn');
 
+  const devicePreset = resolveDevicePortraitPreset();
   const animState = createAnimationState({
     durationMs: FORMATION_DURATION_MS,
+    maxActiveFlyingDraw: devicePreset.maxActiveFlyingDraw,
+    trailAlpha: 0.22,
+    arrivalGlowMs: 160,
   });
 
   let loadedImage = null;
@@ -71,19 +123,25 @@ export function mount(options = {}) {
 
   function getFitBounds() {
     const rect = stage ? stage.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
-    const padX = window.innerWidth <= 640 ? 20 : 48;
-    const padY = window.innerWidth <= 640 ? 86 : 108;
+    const isShortLandscape = window.innerHeight <= 500;
+    const isNarrow = window.innerWidth <= 640;
+    const padX = isNarrow ? 16 : isShortLandscape ? 28 : 44;
+    const padY = isShortLandscape ? 64 : isNarrow ? 120 : 104;
     return {
       fitWidth: Math.max(200, rect.width - padX),
-      fitHeight: Math.max(240, rect.height - padY),
+      fitHeight: Math.max(200, rect.height - padY),
     };
   }
 
   function getRenderOptions() {
     return {
-      fontSize: QUALITY_PRESETS.HIGH.fontSize,
-      charSpacing: QUALITY_PRESETS.HIGH.charSpacing,
-      colorIntensity: 1.0,
+      fontSize: devicePreset.fontSize,
+      charSpacing: devicePreset.charSpacing,
+      colorIntensity: devicePreset.colorIntensity,
+      blackCanvasGain: devicePreset.blackCanvasGain,
+      shadowGamma: devicePreset.shadowGamma,
+      colorQuantizeBits: devicePreset.colorQuantizeBits,
+      maxDevicePixelRatio: devicePreset.maxDevicePixelRatio,
       mode: 'preview',
       ...getFitBounds(),
     };
@@ -202,14 +260,18 @@ export function mount(options = {}) {
       }
 
       matrix = processLoadedImage(loadedImage, {
-        density: QUALITY_PRESETS.HIGH.density,
+        density: devicePreset.density,
+        glyphAspectRatio: devicePreset.glyphAspectRatio,
         brightness: 0,
         contrast: 0,
         characterRamp: CHARACTER_RAMPS.calibratedConsolas,
         invertBrightnessMapping: true,
         preserveOriginalColor: true,
         autoDynamicRange: true,
-        detailStrength: 0.55,
+        detailStrength: 0.65,
+        localContrastStrength: 0.38,
+        shadowSeparation: 0.35,
+        orderedDither: true,
       });
 
       if (typeof ResizeObserver !== 'undefined' && stage) {
@@ -243,6 +305,7 @@ export function mount(options = {}) {
     ready: readyPromise,
     getAnimState: () => animState,
     getMatrix: () => matrix,
+    getDevicePreset: () => devicePreset,
     skipToFinal: skipToFinalPortrait,
     replay: () => playPortraitFormation(true),
     cleanup,

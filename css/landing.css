@@ -121,9 +121,9 @@
   justify-content: center;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .landing-stage {
-    padding: 74px 16px 32px;
+    padding: calc(70px + env(safe-area-inset-top, 0px)) 16px calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
   .welcome-card {

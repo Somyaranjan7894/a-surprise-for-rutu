@@ -1528,7 +1528,8 @@ const ICONS = Object.freeze({
   next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2V6ZM6 18l8.5-6L6 6v12Z"/></svg>',
   volOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm11.5 3a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16Zm-2-7.5v2.06a6 6 0 0 1 0 10.88v2.06a8 8 0 0 0 0-15Z"/></svg>',
   volMute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm13.59 3 2.7-2.7-1.41-1.42L16.17 10.6l-2.7-2.71-1.42 1.41L14.76 12l-2.71 2.7 1.42 1.42 2.7-2.71 2.71 2.71 1.41-1.42L17.59 12Z"/></svg>',
-  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.29 9.17 12 2.88 5.71 4.29 4.29l6.3 6.3 6.29-6.3 1.42 1.42Z"/></svg>',
+  expand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6 1.41 1.41Z"/></svg>',
+  close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41Z"/></svg>',
 });
 
 function ensureFloatingPlayerMounted(ctrl) {
@@ -1546,43 +1547,42 @@ function ensureFloatingPlayerMounted(ctrl) {
 
   root.innerHTML = `
     <div class="music-player-bar" role="region" aria-label="Music controls">
-      <div class="music-eq" aria-hidden="true">
-        <span class="music-eq-bar"></span>
-        <span class="music-eq-bar"></span>
-        <span class="music-eq-bar"></span>
+      <div class="music-primary-row">
+        <div class="music-eq" aria-hidden="true">
+          <span class="music-eq-bar"></span>
+          <span class="music-eq-bar"></span>
+          <span class="music-eq-bar"></span>
+        </div>
+        <div class="music-controls">
+          <button type="button" class="mp-icon-btn" data-mp="prev" aria-label="Previous song" title="Previous song">${ICONS.prev}</button>
+          <button type="button" class="mp-icon-btn mp-icon-btn--play" data-mp="toggle" aria-label="Play music" title="Play / Pause">${ICONS.play}</button>
+          <button type="button" class="mp-icon-btn music-replay-desktop" data-mp="replay" aria-label="Replay music section" title="Replay music">${ICONS.replay}</button>
+          <button type="button" class="mp-icon-btn" data-mp="next" aria-label="Next song" title="Next song">${ICONS.next}</button>
+        </div>
+        <div class="music-meta" data-mp="meta">
+          <span class="music-track-title" data-mp="title">Birthday Music</span>
+          <span class="music-track-sub" data-mp="sub">Welcome</span>
+        </div>
+        <button type="button" class="mp-icon-btn music-expand-btn" data-mp="expand" aria-label="Expand music controls" aria-expanded="false" title="Volume & replay">${ICONS.expand}</button>
+        <button type="button" class="mp-icon-btn music-collapse-btn" data-mp="collapse" aria-label="Collapse music controls" title="Collapse">${ICONS.close}</button>
       </div>
-      <div class="music-controls">
-        <button type="button" class="mp-icon-btn" data-mp="prev" aria-label="Previous song" title="Previous song">${ICONS.prev}</button>
-        <button type="button" class="mp-icon-btn mp-icon-btn--play" data-mp="toggle" aria-label="Play music" title="Play / Pause">${ICONS.play}</button>
-        <button type="button" class="mp-icon-btn" data-mp="replay" aria-label="Replay music section" title="Replay music">${ICONS.replay}</button>
-        <button type="button" class="mp-icon-btn" data-mp="next" aria-label="Next song" title="Next song">${ICONS.next}</button>
+      <div class="music-extra-row" aria-label="Volume and replay controls">
+        <button type="button" class="mp-icon-btn music-replay-mobile" data-mp="replay-mobile" aria-label="Replay music section" title="Replay music">${ICONS.replay}</button>
+        <div class="music-volume-wrap">
+          <button type="button" class="mp-icon-btn" data-mp="mute" aria-label="Mute music" title="Mute / Unmute">${ICONS.volOn}</button>
+          <input
+            type="range"
+            class="music-volume-slider"
+            data-mp="volume"
+            min="0"
+            max="100"
+            step="1"
+            value="${Math.round(ctrl.volume * 100)}"
+            aria-label="Music volume"
+          />
+        </div>
       </div>
-      <div class="music-meta">
-        <span class="music-track-title" data-mp="title">Birthday Music</span>
-        <span class="music-track-sub" data-mp="sub">Welcome</span>
-      </div>
-      <div class="music-volume-wrap">
-        <button type="button" class="mp-icon-btn" data-mp="mute" aria-label="Mute music" title="Mute / Unmute">${ICONS.volOn}</button>
-        <input
-          type="range"
-          class="music-volume-slider"
-          data-mp="volume"
-          min="0"
-          max="100"
-          step="1"
-          value="${Math.round(ctrl.volume * 100)}"
-          aria-label="Music volume"
-        />
-      </div>
-      <button type="button" class="mp-icon-btn music-collapse-btn" data-mp="collapse" aria-label="Minimize music player" title="Minimize">${ICONS.close}</button>
     </div>
-    <button type="button" class="music-mobile-fab" data-mp="expand" aria-label="Open music controls" title="Music player">
-      <span class="music-eq" aria-hidden="true">
-        <span class="music-eq-bar"></span>
-        <span class="music-eq-bar"></span>
-        <span class="music-eq-bar"></span>
-      </span>
-    </button>
   `;
 
   document.body.appendChild(root);
@@ -1592,7 +1592,9 @@ function ensureFloatingPlayerMounted(ctrl) {
     prevBtn: root.querySelector('[data-mp="prev"]'),
     toggleBtn: root.querySelector('[data-mp="toggle"]'),
     replayBtn: root.querySelector('[data-mp="replay"]'),
+    replayMobileBtn: root.querySelector('[data-mp="replay-mobile"]'),
     nextBtn: root.querySelector('[data-mp="next"]'),
+    metaEl: root.querySelector('[data-mp="meta"]'),
     titleEl: root.querySelector('[data-mp="title"]'),
     subEl: root.querySelector('[data-mp="sub"]'),
     muteBtn: root.querySelector('[data-mp="mute"]'),
@@ -1601,19 +1603,26 @@ function ensureFloatingPlayerMounted(ctrl) {
     collapseBtn: root.querySelector('[data-mp="collapse"]'),
   };
 
+  const setMobileOpen = (open) => {
+    ctrl.mobileOpen = Boolean(open);
+    root.classList.toggle('is-mobile-open', ctrl.mobileOpen);
+    ui.expandBtn?.setAttribute('aria-expanded', ctrl.mobileOpen ? 'true' : 'false');
+  };
+
   ui.toggleBtn.addEventListener('click', () => toggleMusic());
   ui.replayBtn.addEventListener('click', () => replayMusicSection());
+  ui.replayMobileBtn.addEventListener('click', () => replayMusicSection());
   ui.prevBtn.addEventListener('click', () => playPreviousTrack());
   ui.nextBtn.addEventListener('click', () => playNextTrack());
   ui.muteBtn.addEventListener('click', () => toggleMute());
   ui.volumeSlider.addEventListener('input', (e) => setMusicVolume(Number(e.target.value) / 100));
-  ui.expandBtn.addEventListener('click', () => {
-    ctrl.mobileOpen = true;
-    root.classList.add('is-mobile-open');
-  });
-  ui.collapseBtn.addEventListener('click', () => {
-    ctrl.mobileOpen = false;
-    root.classList.remove('is-mobile-open');
+  ui.expandBtn.addEventListener('click', () => setMobileOpen(true));
+  ui.collapseBtn.addEventListener('click', () => setMobileOpen(false));
+  // Tapping the short track title pill on mobile also smoothly toggles expanded controls
+  ui.metaEl.addEventListener('click', () => {
+    if (window.innerWidth <= 768 || window.innerHeight <= 500) {
+      setMobileOpen(!ctrl.mobileOpen);
+    }
   });
 
   ctrl.ui = ui;
@@ -1639,6 +1648,7 @@ function syncPlayerUI(ctrl, snap) {
   ui.prevBtn.style.display = hasMultiple ? '' : 'none';
   ui.nextBtn.style.display = hasMultiple ? '' : 'none';
   ui.replayBtn.disabled = !hasAny;
+  if (ui.replayMobileBtn) ui.replayMobileBtn.disabled = !hasAny;
   ui.toggleBtn.disabled = !hasAny;
 
   ui.muteBtn.innerHTML = snap.muted || snap.volume <= 0.001 ? ICONS.volMute : ICONS.volOn;

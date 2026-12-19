@@ -169,6 +169,26 @@ export const DEFAULT_PROCESSING_CONFIG = Object.freeze({
    * 0 = uniform mapping; >0 applies edge-guided unsharp micro-contrast to glyph selection.
    */
   detailStrength: 0,
+
+  /**
+   * Optional multi-scale (7x7) local facial contrast enhancement (0..1).
+   * Sharpens medium-scale structures (eyes, eyebrows, nose bridge, lips, hair waves)
+   * while remaining calm on smooth background and skin gradients.
+   */
+  localContrastStrength: 0,
+
+  /**
+   * Optional shadow/highlight tonal separation strength (0..1).
+   * Gently lifts deep dark-hair/lash shadows off #000000 while softly rolling off
+   * extreme cream highlights so fabric folds stay textured.
+   */
+  shadowSeparation: 0,
+
+  /**
+   * Optional deterministic 4x4 Bayer ordered micro-dithering during glyph mapping.
+   * Eliminates smooth-gradient quantization bands across skin tones and background.
+   */
+  orderedDither: false,
 });
 
 /**
@@ -302,6 +322,21 @@ export function resolveProcessingConfig(overrides = {}) {
       0,
       1,
       DEFAULT_PROCESSING_CONFIG.detailStrength
+    ),
+    localContrastStrength: clampNumber(
+      input.localContrastStrength,
+      0,
+      1,
+      DEFAULT_PROCESSING_CONFIG.localContrastStrength
+    ),
+    shadowSeparation: clampNumber(
+      input.shadowSeparation,
+      0,
+      1,
+      DEFAULT_PROCESSING_CONFIG.shadowSeparation
+    ),
+    orderedDither: Boolean(
+      input.orderedDither ?? DEFAULT_PROCESSING_CONFIG.orderedDither
     ),
   });
 }

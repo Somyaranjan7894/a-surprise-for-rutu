@@ -887,6 +887,112 @@ export function buildDynamicRangeLUT(histogram, totalCells, invertBrightnessMapp
 }
 
 /**
+ * Deterministic 4x4 Bayer ordered micro-dither thresholds centered around 0
+ * (range -7.5 to +7.5). Scaled softly during glyph lookup to eliminate smooth
+ * skin-tone and background quantization banding with zero random grain.
+ */
+const BAYER_4X4 = new Float32Array([
+  -7.5, 0.5, -5.5, 2.5,
+  4.5, -3.5, 6.5, -1.5,
+  -4.5, 3.5, -6.5, 1.5,
+  7.5, -0.5, 5.5, -2.5,
+]);
+
+/**
+ * Builds a monotonic shadow-separation and highlight-shoulder LUT that lifts
+ * deep dark-hair/lash shadows subtly off pure black (#000000) while preserving
+ * delicate fold detail in bright cream fabrics.
+ *
+ * @param {number} strength (0..1)
+ * @returns {Uint8Array}
+ */
+function buildShadowSeparationLUT(strength) {
+  const lut = new Uint8Array(256);
+  lut[0] = 0;
+  let prev = 0;
+  for (let i = 1; i < 256; i++) {
+    const t = i / 255;
+    const rampIn = t < 0.035 ? t / 0.035 : 1;
+    const shadowBump =
+      strength * 20 * rampIn * Math.exp(-Math.pow((t - 0.14) / 0.15, 2));
+    const highlightDrop =
+      t > 0.78 ? strength * 11 * Math.pow((t - 0.78) / 0.22, 2) : 0;
+    let val = Math.round(i + shadowBump - highlightDrop);
+    if (val < prev) val = prev;
+    if (val > 255) val = 255;
+    lut[i] = val;
+    prev = val;
+  }
+  return lut;
+}
+
+/**
+ * Computes a fast O(N) separable 7x7 Gaussian-weighted local mean using the
+ * integer kernel [1, 4, 7, 8, 7, 4, 1] / 32 to isolate medium-scale facial
+ * structure (eyes, eyebrows, nose bridge, lips, hair waves, earrings).
+ *
+ * @param {Uint8Array} src
+ * @param {number} cols
+ * @param {number} rows
+ * @returns {Float32Array}
+ */
+function computeLocalMean7x7(src, cols, rows) {
+  const count = cols * rows;
+  const horiz = new Float32Array(count);
+  const out = new Float32Array(count);
+  const maxC = cols - 1;
+  const maxR = rows - 1;
+
+  // Horizontal pass
+  for (let r = 0; r < rows; r++) {
+    const rowOff = r * cols;
+    for (let c = 0; c < cols; c++) {
+      const c_3 = c >= 3 ? c - 3 : 0;
+      const c_2 = c >= 2 ? c - 2 : 0;
+      const c_1 = c >= 1 ? c - 1 : 0;
+      const c1 = c + 1 <= maxC ? c + 1 : maxC;
+      const c2 = c + 2 <= maxC ? c + 2 : maxC;
+      const c3 = c + 3 <= maxC ? c + 3 : maxC;
+
+      horiz[rowOff + c] =
+        (src[rowOff + c_3] +
+          4 * src[rowOff + c_2] +
+          7 * src[rowOff + c_1] +
+          8 * src[rowOff + c] +
+          7 * src[rowOff + c1] +
+          4 * src[rowOff + c2] +
+          src[rowOff + c3]) *
+        0.03125;
+    }
+  }
+
+  // Vertical pass
+  for (let r = 0; r < rows; r++) {
+    const r_3 = (r >= 3 ? r - 3 : 0) * cols;
+    const r_2 = (r >= 2 ? r - 2 : 0) * cols;
+    const r_1 = (r >= 1 ? r - 1 : 0) * cols;
+    const r0 = r * cols;
+    const r1 = (r + 1 <= maxR ? r + 1 : maxR) * cols;
+    const r2 = (r + 2 <= maxR ? r + 2 : maxR) * cols;
+    const r3 = (r + 3 <= maxR ? r + 3 : maxR) * cols;
+
+    for (let c = 0; c < cols; c++) {
+      out[r0 + c] =
+        (horiz[r_3 + c] +
+          4 * horiz[r_2 + c] +
+          7 * horiz[r_1 + c] +
+          8 * horiz[r0 + c] +
+          7 * horiz[r1 + c] +
+          4 * horiz[r2 + c] +
+          horiz[r3 + c]) *
+        0.03125;
+    }
+  }
+
+  return out;
+}
+
+/**
  * Converts a downsampled RGBA pixel buffer into a structured CharacterMatrix
  * containing both a 2D [row][col] grid of cell objects and compact TypedArray
  * buffers for high-performance downstream Canvas rendering and animation.
@@ -935,7 +1041,11 @@ export function analyzePixelsToMatrix(
   const matteB = resolved.matteColor.b;
   const preserveOriginalColor = resolved.preserveOriginalColor;
   const useEnhancedPipeline =
-    resolved.autoDynamicRange || resolved.detailStrength > 0;
+    resolved.autoDynamicRange ||
+    resolved.detailStrength > 0 ||
+    resolved.localContrastStrength > 0 ||
+    resolved.shadowSeparation > 0 ||
+    resolved.orderedDither;
 
   // Compact Structure-of-Arrays buffers for zero-GC Phase 3/4 loops
   const rBuf = new Uint8Array(cellCount);
@@ -943,6 +1053,7 @@ export function analyzePixelsToMatrix(
   const bBuf = new Uint8Array(cellCount);
   const lumBuf = new Uint8Array(cellCount);
   const charIndexBuf = new Uint16Array(cellCount);
+  let edgeSalienceBuf = null;
 
   // Structured 2D cell grid [row][col] -> { char, charIndex, r, g, b, lum }
   const cells = new Array(rows);
@@ -1066,9 +1177,36 @@ export function analyzePixelsToMatrix(
       }
     }
 
-    // Pass 2: Optional Sobel edge-guided micro-contrast + glyph assignment
+    // Optional shadow/highlight tonal separation (lifts dark hair/eyes off #000000,
+    // preserves delicate cream fabric texture without overexposure)
+    if (resolved.shadowSeparation > 0) {
+      const sepLut = buildShadowSeparationLUT(resolved.shadowSeparation);
+      if (baseLumBuf === rawLumBuf) {
+        baseLumBuf = new Uint8Array(cellCount);
+        for (let i = 0; i < cellCount; i++) {
+          baseLumBuf[i] = sepLut[rawLumBuf[i]];
+        }
+      } else {
+        for (let i = 0; i < cellCount; i++) {
+          baseLumBuf[i] = sepLut[baseLumBuf[i]];
+        }
+      }
+    }
+
+    // Optional medium-scale 7x7 local facial contrast map
+    const localContrastStrength = resolved.localContrastStrength;
+    const applyLocalContrast = localContrastStrength > 0 && cols >= 7 && rows >= 7;
+    const localMean7Buf = applyLocalContrast
+      ? computeLocalMean7x7(baseLumBuf, cols, rows)
+      : null;
+
+    // Pass 2: Optional Sobel edge-guided micro-contrast + local facial contrast + ordered micro-dither
     const detailStrength = resolved.detailStrength;
     const applyDetail = detailStrength > 0 && cols >= 3 && rows >= 3;
+    const applyDither = resolved.orderedDither;
+    if (applyDetail) {
+      edgeSalienceBuf = new Uint8Array(cellCount);
+    }
 
     let cellOffset = 0;
     for (let row = 0; row < rows; row++) {
@@ -1076,9 +1214,11 @@ export function analyzePixelsToMatrix(
       const rowUp = row > 0 ? (row - 1) * cols : 0;
       const rowCur = row * cols;
       const rowDn = row < rows - 1 ? (row + 1) * cols : (rows - 1) * cols;
+      const bayerRowOff = (row & 3) << 2;
 
       for (let col = 0; col < cols; col++) {
         let baseLum = baseLumBuf[cellOffset];
+        let edgeMag = 0;
 
         if (applyDetail) {
           const colL = col > 0 ? col - 1 : 0;
@@ -1100,17 +1240,47 @@ export function analyzePixelsToMatrix(
           // Sobel gradient magnitude focuses micro-contrast onto eyes, lips, earrings & hair edges
           const gx = (ne + 2 * e + se) - (nw + 2 * w + sw);
           const gy = (sw + 2 * s + se) - (nw + 2 * n + ne);
-          const edgeMag = Math.min(1.0, Math.hypot(gx, gy) / 340);
+          edgeMag = Math.min(1.0, Math.hypot(gx, gy) / 340);
+          edgeSalienceBuf[cellOffset] = Math.round(edgeMag * 255);
 
           // Calm smoothing on flat backgrounds; crisp definition on facial structures
           const adaptiveWeight = detailStrength * (0.25 + 1.35 * edgeMag);
-          const enhanced = Math.round(baseLum + adaptiveWeight * localDetail);
+          let delta = adaptiveWeight * localDetail;
+
+          // Add multi-scale 7x7 local structure boost (soft-clamped to avoid halos)
+          if (localMean7Buf) {
+            const medDetail = baseLum - localMean7Buf[cellOffset];
+            const absMed = Math.abs(medDetail);
+            if (absMed > 2.5) {
+              const gate = absMed >= 12.5 ? 1.0 : (absMed - 2.5) * 0.1;
+              const medBoost = localContrastStrength * gate * (0.45 + 0.75 * edgeMag) * medDetail;
+              delta += medBoost < -26 ? -26 : medBoost > 26 ? 26 : medBoost;
+            }
+          }
+
+          const enhanced = Math.round(baseLum + delta);
           baseLum = enhanced < 0 ? 0 : enhanced > 255 ? 255 : enhanced;
+        } else if (localMean7Buf) {
+          const medDetail = baseLum - localMean7Buf[cellOffset];
+          const absMed = Math.abs(medDetail);
+          if (absMed > 2.5) {
+            const gate = absMed >= 12.5 ? 1.0 : (absMed - 2.5) * 0.1;
+            const medBoost = localContrastStrength * gate * medDetail;
+            const clampedBoost = medBoost < -26 ? -26 : medBoost > 26 ? 26 : medBoost;
+            const enhanced = Math.round(baseLum + clampedBoost);
+            baseLum = enhanced < 0 ? 0 : enhanced > 255 ? 255 : enhanced;
+          }
         }
 
         const lum = toneLut[baseLum];
-        const charIndex = indexLut[lum];
-        const char = charLut[lum];
+        // Deterministic 4x4 Bayer micro-dither eliminates flat skin/background bands
+        let glyphLum = lum;
+        if (applyDither && lum > 2 && lum < 253) {
+          const dithered = Math.round(lum + BAYER_4X4[bayerRowOff + (col & 3)] * 0.34);
+          glyphLum = dithered < 0 ? 0 : dithered > 255 ? 255 : dithered;
+        }
+        const charIndex = indexLut[glyphLum];
+        const char = charLut[glyphLum];
 
         lumBuf[cellOffset] = lum;
         charIndexBuf[cellOffset] = charIndex;
@@ -1159,6 +1329,7 @@ export function analyzePixelsToMatrix(
       b: bBuf,
       lum: lumBuf,
       charIndex: charIndexBuf,
+      ...(edgeSalienceBuf ? { edgeSalience: edgeSalienceBuf } : {}),
     },
     source: {
       width: sourceMeta.width,
