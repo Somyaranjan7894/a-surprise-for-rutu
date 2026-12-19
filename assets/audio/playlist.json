@@ -14,7 +14,7 @@
     "loopSection": true
   },
   "portrait": {
-    "src": "assets/audio/portrait/Mehbooba Main Deewana, I Just Wanna Tell You Jaana, Rito Riba, Qabil E Tareef Tu,Dilruba dilnasheen.m4a",
+    "src": "assets/audio/portrait/portrait-mashup.mp3",
     "title": "Mehbooba · Dilruba Dilnasheen",
     "start": 34.4,
     "end": 68.4,
@@ -22,7 +22,7 @@
     "loopSection": false
   },
   "bouquet": {
-    "src": "assets/audio/bouquet/Elliot James Reay - I Think They Call This Love (Official Music Video).mp3",
+    "src": "assets/audio/bouquet/bouquet-love.mp3",
     "title": "I Think They Call This Love",
     "start": 32.8,
     "end": 64.2,
@@ -30,7 +30,7 @@
     "loopSection": false
   },
   "chocolate": {
-    "src": "assets/audio/chocolate/O Sanam Akhil Sachdeva 320 Kbps.mp3",
+    "src": "assets/audio/chocolate/chocolate-sanam.mp3",
     "title": "O Sanam",
     "start": 96.6,
     "end": 128.6,
@@ -38,7 +38,7 @@
     "loopSection": false
   },
   "wishes": {
-    "src": "assets/audio/wishes/Dooron Dooron Unplugged Paresh Pahuja 320 Kbps.m4a",
+    "src": "assets/audio/wishes/wishes-dooron.mp3",
     "title": "Dooron Dooron (Unplugged)",
     "start": 32.0,
     "end": 67.2,

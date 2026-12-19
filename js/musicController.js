@@ -390,6 +390,9 @@ function createSingletonController() {
 
     boundaryIntervalId: null,
     blobUrlCache: new Map(),
+    serverSupportsRanges: true, // Auto-falls back to Blob URL only on non-range servers (e.g. python http.server)
+    gestureListenersInstalled: false,
+    onGlobalFirstGesture: null,
     listeners: new Set(),
     ui: null,
     mobileOpen: false,
@@ -656,6 +659,7 @@ function handleTrackLoadFailure(ctrl, failedTrack, reason) {
   ctrl.isLoadingTrack = false;
   if (!ctrl.failedUrls.has(failedTrack.resolvedSrc)) {
     ctrl.failedUrls.add(failedTrack.resolvedSrc);
+    console.error(`[MusicController] Failed to load audio "${failedTrack.src}": ${reason}`);
   }
 
   const pid = ctrl.activePlaylistPageId || ctrl.currentPageId;
@@ -781,10 +785,41 @@ export function fadeMusicOut(deck, durationMs = 420, options = {}) {
   });
 }
 
+function removeGestureRecoveryListeners(ctrl) {
+  if (!ctrl || !ctrl.gestureListenersInstalled || !ctrl.onGlobalFirstGesture) return;
+  document.removeEventListener('pointerdown', ctrl.onGlobalFirstGesture, true);
+  document.removeEventListener('keydown', ctrl.onGlobalFirstGesture, true);
+  ctrl.gestureListenersInstalled = false;
+  ctrl.onGlobalFirstGesture = null;
+}
+
+function installGestureRecoveryListeners(ctrl) {
+  if (typeof document === 'undefined' || !ctrl || ctrl.disposed || ctrl.gestureListenersInstalled) return;
+
+  ctrl.onGlobalFirstGesture = (event) => {
+    if (ctrl.disposed) return;
+    // Let #openGiftBtn transition straight into Portrait music, and let music player buttons handle themselves
+    const target = event.target;
+    if (target && target.closest && (target.closest('#openGiftBtn') || target.closest('#musicPlayerRoot'))) {
+      removeGestureRecoveryListeners(ctrl);
+      return;
+    }
+    removeGestureRecoveryListeners(ctrl);
+    if (ctrl.awaitingGesture && !ctrl.isPlaying && !ctrl.userPaused) {
+      playMusic();
+    }
+  };
+
+  ctrl.gestureListenersInstalled = true;
+  document.addEventListener('pointerdown', ctrl.onGlobalFirstGesture, true);
+  document.addEventListener('keydown', ctrl.onGlobalFirstGesture, true);
+}
+
 /**
  * Cleanly transitions to `nextTrack`:
  * 1) Fades out & completely stops any playing audio (zero overlap!)
- * 2) Loads on-demand seekable audio & seeks to curated `start`
+ * 2) Streams directly via HTTP 206 byte ranges (Vercel/CDN) for instant seeking;
+ *    automatically falls back to cached Blob URL only on servers lacking byte-range support
  * 3) Plays with smooth fade-in
  */
 export async function crossfadeTracks(nextTrack, durationMs, options = {}) {
@@ -828,25 +863,34 @@ export async function crossfadeTracks(nextTrack, durationMs, options = {}) {
 
   if (mySeq !== ctrl.opSeq || ctrl.disposed) return false;
 
-  // Step 2: Resolve seekable source on demand & seek cleanly to `start`
+  // Step 2: Load source (prefer direct HTTP 206 streaming for instant playback on Vercel/CDN;
+  // use Blob URL cache only if server lacks byte-range support or Blob is already cached)
   deck.endFadeTriggered = false;
   deck.finishingEnd = false;
   deck.track = nextTrack;
   ctrl.currentTrack = nextTrack;
 
-  const resolved = await resolvePlayableSrc(ctrl, nextTrack);
-  if (mySeq !== ctrl.opSeq || ctrl.disposed) return false;
+  const directUrl = nextTrack.encodedSrc || nextTrack.src;
+  const cachedBlob = ctrl.blobUrlCache.get(nextTrack.resolvedSrc);
+  let targetSrc = directUrl;
 
-  if (resolved.failed || !resolved.url) {
-    deck.track = null;
-    handleTrackLoadFailure(ctrl, nextTrack, `HTTP ${resolved.status || 'fetch error'}`);
-    return false;
+  if (cachedBlob && cachedBlob.blobUrl) {
+    targetSrc = cachedBlob.blobUrl;
+  } else if (!ctrl.serverSupportsRanges && (nextTrack.start || 0) > 0) {
+    const resolved = await resolvePlayableSrc(ctrl, nextTrack);
+    if (mySeq !== ctrl.opSeq || ctrl.disposed) return false;
+    if (resolved.failed || !resolved.url) {
+      deck.track = null;
+      handleTrackLoadFailure(ctrl, nextTrack, `HTTP ${resolved.status || 'fetch error'}`);
+      return false;
+    }
+    targetSrc = resolved.url;
   }
 
   const currentLoadedKey = deck.audio.dataset.loadedKey || '';
   const nextKey = nextTrack.resolvedSrc;
-  if (currentLoadedKey !== nextKey || !deck.audio.src) {
-    deck.audio.src = resolved.url;
+  if (currentLoadedKey !== nextKey || !deck.audio.src || deck.audio.src.startsWith('data:')) {
+    deck.audio.src = targetSrc;
     deck.audio.dataset.loadedKey = nextKey;
     deck.audio.load();
   }
@@ -865,7 +909,8 @@ export async function crossfadeTracks(nextTrack, durationMs, options = {}) {
     if (err && err.name === 'NotAllowedError') {
       ctrl.awaitingGesture = true;
       ctrl.isPlaying = false;
-      ctrl.statusMessage = 'Tap play for music';
+      ctrl.statusMessage = 'Tap anywhere for music';
+      installGestureRecoveryListeners(ctrl);
       notifyListeners(ctrl);
       return false;
     }
@@ -882,19 +927,59 @@ export async function crossfadeTracks(nextTrack, durationMs, options = {}) {
     return false;
   }
 
-  if ((nextTrack.start || 0) > 0.25 && deck.audio.currentTime < (nextTrack.start || 0) - 0.5) {
+  // Verify seek position held after play(); if a non-range dev server (e.g. python http.server)
+  // snapped currentTime back to 0, switch seamlessly to a cached Blob URL!
+  if ((nextTrack.start || 0) > 0.5 && deck.audio.currentTime < (nextTrack.start || 0) - 0.8) {
     try {
       deck.audio.currentTime = nextTrack.start;
     } catch {
       // ignore
     }
+    await new Promise((r) => setTimeout(r, 60));
+    if (mySeq !== ctrl.opSeq || ctrl.disposed) return false;
+
+    if (deck.audio.currentTime < (nextTrack.start || 0) - 0.8) {
+      ctrl.serverSupportsRanges = false;
+      deck.audio.pause();
+      const resolved = await resolvePlayableSrc(ctrl, nextTrack);
+      if (mySeq !== ctrl.opSeq || ctrl.disposed) return false;
+      if (resolved.failed || !resolved.url) {
+        deck.track = null;
+        handleTrackLoadFailure(ctrl, nextTrack, `HTTP ${resolved.status || 'fetch error'}`);
+        return false;
+      }
+      deck.audio.src = resolved.url;
+      deck.audio.dataset.loadedKey = nextKey;
+      deck.audio.load();
+      await seekAudioReliably(deck.audio, nextTrack.start || 0);
+      if (mySeq !== ctrl.opSeq || ctrl.disposed) return false;
+      deck.audio.volume = 0;
+      try {
+        await deck.audio.play();
+      } catch (err) {
+        ctrl.isLoadingTrack = false;
+        if (err && err.name === 'NotAllowedError') {
+          ctrl.awaitingGesture = true;
+          ctrl.isPlaying = false;
+          ctrl.statusMessage = 'Tap anywhere for music';
+          installGestureRecoveryListeners(ctrl);
+          notifyListeners(ctrl);
+          return false;
+        }
+        handleTrackLoadFailure(ctrl, nextTrack, err?.message || 'Playback failed');
+        return false;
+      }
+    }
   }
 
+  removeGestureRecoveryListeners(ctrl);
   ctrl.isLoadingTrack = false;
   ctrl.isPlaying = true;
+  ctrl.userEnabled = true;
   ctrl.awaitingGesture = false;
   ctrl.musicUnavailable = false;
   ctrl.statusMessage = '';
+  savePrefs(ctrl);
   const targetVol = getEffectiveVolume(ctrl, nextTrack);
   notifyListeners(ctrl);
 
@@ -1029,13 +1114,10 @@ export async function loadPlaylist(pageId, options = {}) {
     savePrefs(ctrl);
   }
 
-  // On non-landing pages, attempt automatic playback (unless visitor explicitly paused)
-  // On landing page, NEVER autoplay before visitor's first interaction
-  const shouldPlayNow = Boolean(
-    options.autoStart ||
-      (targetPage !== 'landing' && !ctrl.userPaused) ||
-      (targetPage === 'landing' && ctrl.userEnabled && !ctrl.userPaused && ctrl.isPlaying)
-  );
+  // Attempt automatic playback on every page (including Landing); if the browser blocks
+  // autoplay before visitor interaction, crossfadeTracks catches NotAllowedError cleanly
+  // and unlocks playback on the visitor's very first click/tap!
+  const shouldPlayNow = Boolean(options.autoStart || !ctrl.userPaused);
 
   // Already on this exact page with an active track — do not restart unnecessarily
   if (
@@ -1340,17 +1422,22 @@ export function setPlaybackMode(mode) {
 export function unlockAudioGesture() {
   const ctrl = getCtrl();
   if (!ctrl || ctrl.disposed) return;
+  removeGestureRecoveryListeners(ctrl);
   ctrl.userEnabled = true;
   ctrl.userPaused = false;
   ctrl.awaitingGesture = false;
   savePrefs(ctrl);
 
   const deck = getActiveDeck(ctrl);
-  if (deck && deck.audio && deck.audio.paused && !deck.audio.src) {
+  if (deck && deck.audio && deck.audio.paused) {
     deck.audio.volume = 0;
-    const silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-    deck.audio.src = silentWav;
-    deck.audio.play().then(() => deck.audio.pause()).catch(() => {});
+    if (!deck.audio.src) {
+      const silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      deck.audio.src = silentWav;
+    }
+    deck.audio.play().then(() => {
+      if (!ctrl.isPlaying) deck.audio.pause();
+    }).catch(() => {});
   }
 }
 
@@ -1386,6 +1473,7 @@ export function disposeMusic() {
   ctrl.disposed = true;
   ctrl.opSeq++;
   ctrl.isPlaying = false;
+  removeGestureRecoveryListeners(ctrl);
 
   if (ctrl.boundaryIntervalId !== null) {
     clearInterval(ctrl.boundaryIntervalId);

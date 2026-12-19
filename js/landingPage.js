@@ -6,7 +6,6 @@
  */
 
 import { initPageNavigation, prefersReducedMotion } from './navigation.js';
-import { getMusicState, startMusicFromUserGesture } from './musicController.js';
 
 function drawHeart(c, x, y, size, alpha) {
   c.save();
@@ -182,20 +181,6 @@ export function mount(options = {}) {
     }
   }
 
-  function onFirstLandingInteraction(event) {
-    if (disposed) return;
-    // Let #openGiftBtn transition straight to portrait music, and let music player handle its own buttons
-    if (event.target && event.target.closest && (event.target.closest('#openGiftBtn') || event.target.closest('#musicPlayerRoot'))) {
-      return;
-    }
-    const snap = getMusicState();
-    if (snap && !snap.isPlaying && !snap.userEnabled) {
-      startMusicFromUserGesture('landing');
-    }
-    document.removeEventListener('pointerdown', onFirstLandingInteraction);
-    document.removeEventListener('keydown', onFirstLandingInteraction);
-  }
-
   function cleanup() {
     if (disposed) return;
     disposed = true;
@@ -208,8 +193,6 @@ export function mount(options = {}) {
     timers.length = 0;
     window.removeEventListener('resize', resizeCanvas);
     document.removeEventListener('visibilitychange', onVisibilityChange);
-    document.removeEventListener('pointerdown', onFirstLandingInteraction);
-    document.removeEventListener('keydown', onFirstLandingInteraction);
   }
 
   initPageNavigation('landing', {
@@ -220,8 +203,6 @@ export function mount(options = {}) {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
   document.addEventListener('visibilitychange', onVisibilityChange);
-  document.addEventListener('pointerdown', onFirstLandingInteraction);
-  document.addEventListener('keydown', onFirstLandingInteraction);
   skipBtn?.addEventListener('click', revealAllImmediately);
 
   if (reduced) {

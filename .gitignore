@@ -6,29 +6,14 @@ output/*
 assets/*.mp4
 assets/reference/
 
-# Copyrighted commercial audio files (do NOT publish to public GitHub repositories)
-# Keep original synthesized instrumentals in assets/audio/landing/ and assets/audio/blessings/,
-# all folder .gitkeep placeholders, and assets/audio/playlist.json.
-assets/audio/portrait/*.mp3
-assets/audio/portrait/*.m4a
-assets/audio/portrait/*.wav
-assets/audio/portrait/*.ogg
-assets/audio/portrait/*.flac
-assets/audio/bouquet/*.mp3
-assets/audio/bouquet/*.m4a
-assets/audio/bouquet/*.wav
-assets/audio/bouquet/*.ogg
-assets/audio/bouquet/*.flac
-assets/audio/chocolate/*.mp3
-assets/audio/chocolate/*.m4a
-assets/audio/chocolate/*.wav
-assets/audio/chocolate/*.ogg
-assets/audio/chocolate/*.flac
-assets/audio/wishes/*.mp3
-assets/audio/wishes/*.m4a
-assets/audio/wishes/*.wav
-assets/audio/wishes/*.ogg
-assets/audio/wishes/*.flac
+# Exclude bulky raw/unconverted original M4A & duplicate source audio files locally
+# while allowing the 6 web-ready universal MP3 files deployed for the birthday site
+assets/audio/*/*.m4a
+assets/audio/*/*.wav
+assets/audio/*/*.ogg
+assets/audio/*/*.flac
+assets/audio/bouquet/Elliot*.mp3
+assets/audio/chocolate/O Sanam*.mp3
 
 # Environment variables & secrets
 .env
