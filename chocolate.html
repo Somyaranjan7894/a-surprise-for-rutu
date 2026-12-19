@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0605" />
+  <meta name="description" content="Surprise 3 — Animated Chocolate Gift Box for RutuPrajna." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23160906'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E%F0%9F%8D%AB%3C/text%3E%3C/svg%3E"
+  />
+  <title>Surprise 3 · A Sweet Gift for Rutu 🍫</title>
+  <link rel="stylesheet" href="css/shared.css" />
+  <link rel="stylesheet" href="css/musicPlayer.css" />
+  <link rel="stylesheet" href="css/chocolate.css" data-page-css />
+</head>
+<body class="page-chocolate">
+  <div id="appStageRoot">
+  <div id="chocolateLoader" class="page-loader is-visible" role="status" aria-live="polite">
+    <span class="page-loader-ring" aria-hidden="true"></span>
+    <span class="page-loader-text">Wrapping your sweet surprise…</span>
+  </div>
+
+  <header class="chapter-topbar">
+    <div class="topbar-left">
+      <a href="bouquet.html" data-nav-to="bouquet.html" class="pill-btn">← Bouquet</a>
+      <div class="chapter-progress" aria-label="Surprise 3 of 3">
+        <span class="chapter-progress-label">Surprise 3 of 3</span>
+        <div id="chapterProgressDots" class="chapter-dots"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="skipChocolateBtn" class="pill-btn">Skip Animation</button>
+    </div>
+  </header>
+
+  <main class="chocolate-stage">
+    <canvas
+      id="chocolateCanvas"
+      class="chocolate-full-canvas"
+      aria-label="Animated luxury chocolate gift box opening to reveal artisanal Belgian chocolates and floating hearts"
+    ></canvas>
+
+    <section id="chocolateRevealPanel" class="chocolate-reveal-panel" aria-hidden="true">
+      <p class="chocolate-quote">
+        A little sweetness for the sweetest girl. 🍫❤️
+      </p>
+      <h1 class="chocolate-signature">Stay happy and keep smiling, Rutu!</h1>
+      <div class="chocolate-actions">
+        <a
+          href="wishes.html"
+          data-nav-to="wishes.html"
+          id="readWishesBtn"
+          class="gift-cta-btn gift-cta-btn--gold next-cta-gated"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          READ MY WISHES 💌
+        </a>
+        <button type="button" id="replayChocolateBtn" class="pill-btn">
+          ↻ Replay Chocolate
+        </button>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script type="module" src="js/chocolatePage.js"></script>
+</body>
+</html>

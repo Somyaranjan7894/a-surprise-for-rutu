@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090603" />
+  <meta name="description" content="Divine Jagannath Blessings for RutuPrajna's Birthday." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23160f05'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E%F0%9F%99%8F%3C/text%3E%3C/svg%3E"
+  />
+  <title>Lord Jagannath's Blessings for RutuPrajna 🙏</title>
+  <link rel="stylesheet" href="css/shared.css" />
+  <link rel="stylesheet" href="css/musicPlayer.css" />
+  <link rel="stylesheet" href="css/blessings.css" data-page-css />
+</head>
+<body class="page-blessings">
+  <div id="appStageRoot">
+  <canvas id="blessingsCanvas" class="blessings-ambient-canvas" aria-hidden="true"></canvas>
+
+  <header class="chapter-topbar">
+    <div class="topbar-left">
+      <a href="wishes.html" data-nav-to="wishes.html" class="pill-btn pill-btn--gold">← Birthday Wishes</a>
+      <div class="chapter-progress chapter-progress--gold" aria-label="Chapter 6 of 6">
+        <span class="chapter-progress-label">Chapter 6 of 6</span>
+        <div id="chapterProgressDots" class="chapter-dots"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="revealBlessingsBtn" class="pill-btn pill-btn--gold">Show All</button>
+    </div>
+  </header>
+
+  <main class="blessings-stage">
+    <section class="blessing-sanctum" aria-label="Jagannath Blessings for RutuPrajna">
+      <!-- Traditional Golden Decorative Motif Top -->
+      <div class="motif-border motif-border--top" aria-hidden="true">
+        <svg viewBox="0 0 320 26" width="240" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 13 H126 M194 13 H310" stroke="url(#goldGrad)" stroke-width="1" stroke-linecap="round" />
+          <path d="M160 3 C166 9 172 11 180 13 C172 15 166 17 160 23 C154 17 148 15 140 13 C148 11 154 9 160 3 Z" fill="url(#goldGrad)" />
+          <circle cx="132" cy="13" r="2.2" fill="#e7be69" />
+          <circle cx="188" cy="13" r="2.2" fill="#e7be69" />
+          <defs>
+            <linearGradient id="goldGrad" x1="10" y1="13" x2="310" y2="13" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e7be69" stop-opacity="0" />
+              <stop offset="50%" stop-color="#f7dfa0" stop-opacity="1" />
+              <stop offset="100%" stop-color="#e7be69" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Respectful Traditional Odisha Pattachitra Lord Jagannath Artwork -->
+      <figure class="jagannath-frame blessing-step">
+        <div class="jagannath-halo" aria-hidden="true"></div>
+        <img
+          src="assets/images/blessings/jagannath-blessing.png"
+          alt="Traditional Odisha Pattachitra devotional illustration of Lord Jagannath framed in a golden lotus mandala"
+          class="jagannath-art"
+        />
+      </figure>
+
+      <p class="blessing-prayer blessing-step">
+        May Lord Jagannath always bless you, protect you and guide you towards success, peace, good health and happiness.
+      </p>
+
+      <p class="blessing-prayer blessing-prayer--soft blessing-step">
+        May His blessings always be with you.
+      </p>
+
+      <h1 class="blessing-chant blessing-step">JAY JAGANNATH! 🙏</h1>
+
+      <div class="blessing-divider blessing-step" aria-hidden="true"></div>
+
+      <p class="blessing-once-again blessing-step">
+        Once again, Happy Birthday, Rutu! ❤️
+      </p>
+
+      <p class="blessing-final-name blessing-step">
+        Happy Birthday, RutuPrajna ❤️
+      </p>
+
+      <p class="blessing-closing blessing-step">
+        With lots of love and best wishes. ❤️
+      </p>
+
+      <div class="blessing-actions blessing-step">
+        <a
+          href="index.html"
+          data-nav-to="index.html"
+          id="backToBeginningBtn"
+          class="gift-cta-btn gift-cta-btn--gold"
+        >
+          ↺ BACK TO BEGINNING
+        </a>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script type="module" src="js/blessingsPage.js"></script>
+</body>
+</html>

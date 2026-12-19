@@ -1,0 +1,64 @@
+# Generated high-resolution PNG exports (keep output/ directory tracked)
+output/*
+!output/.gitkeep
+
+# Private reference videos
+assets/*.mp4
+assets/reference/
+
+# Copyrighted commercial audio files (do NOT publish to public GitHub repositories)
+# Keep original synthesized instrumentals in assets/audio/landing/ and assets/audio/blessings/,
+# all folder .gitkeep placeholders, and assets/audio/playlist.json.
+assets/audio/portrait/*.mp3
+assets/audio/portrait/*.m4a
+assets/audio/portrait/*.wav
+assets/audio/portrait/*.ogg
+assets/audio/portrait/*.flac
+assets/audio/bouquet/*.mp3
+assets/audio/bouquet/*.m4a
+assets/audio/bouquet/*.wav
+assets/audio/bouquet/*.ogg
+assets/audio/bouquet/*.flac
+assets/audio/chocolate/*.mp3
+assets/audio/chocolate/*.m4a
+assets/audio/chocolate/*.wav
+assets/audio/chocolate/*.ogg
+assets/audio/chocolate/*.flac
+assets/audio/wishes/*.mp3
+assets/audio/wishes/*.m4a
+assets/audio/wishes/*.wav
+assets/audio/wishes/*.ogg
+assets/audio/wishes/*.flac
+
+# Environment variables & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Node / Python / build caches
+node_modules/
+dist/
+build/
+.cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Temporary & test artifacts
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+coverage/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+.vscode/
+.idea/

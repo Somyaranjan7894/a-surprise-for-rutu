@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b060d" />
+  <meta
+    name="description"
+    content="A personalized six-chapter digital birthday gift crafted with love for RutuPrajna."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23120814'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E%F0%9F%92%9D%3C/text%3E%3C/svg%3E"
+  />
+  <title>Happy Birthday, RutuPrajna! 🎂</title>
+  <link rel="stylesheet" href="css/shared.css" />
+  <link rel="stylesheet" href="css/musicPlayer.css" />
+  <link rel="stylesheet" href="css/landing.css" data-page-css />
+</head>
+<body class="page-landing">
+  <div id="appStageRoot">
+  <canvas id="landingCanvas" class="landing-canvas" aria-hidden="true"></canvas>
+
+  <header class="chapter-topbar">
+    <div class="topbar-left">
+      <div class="chapter-progress" aria-label="Chapter 1 of 6">
+        <span class="chapter-progress-label">Chapter 1 of 6</span>
+        <div id="chapterProgressDots" class="chapter-dots"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="skipWelcomeBtn" class="pill-btn">Skip Intro</button>
+    </div>
+  </header>
+
+  <main class="landing-stage">
+    <section class="welcome-card" aria-live="polite">
+      <p id="welcomeLine1" class="welcome-kicker reveal-step">
+        Someone special has a birthday today…
+      </p>
+
+      <h1 id="welcomeLine2" class="welcome-headline reveal-step">
+        HAPPY BIRTHDAY, RUTU! <span class="headline-emoji" aria-hidden="true">🎂</span>
+      </h1>
+
+      <p id="welcomeLine3" class="welcome-name-sub reveal-step">
+        Happy Birthday, RutuPrajna! · <span class="accent-rose">The cutest girl ❤️</span>
+      </p>
+
+      <p id="welcomeLine4" class="welcome-message reveal-step">
+        To the cutest girl, with lots of love. ❤️<br />
+        <span class="welcome-subnote">A few little surprises are waiting inside, made just for you.</span>
+      </p>
+
+      <div id="welcomeActions" class="welcome-actions reveal-step">
+        <a
+          href="portrait.html"
+          data-nav-to="portrait.html"
+          data-music-start
+          id="openGiftBtn"
+          class="gift-cta-btn"
+        >
+          OPEN YOUR GIFT 💝
+        </a>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script type="module" src="js/landingPage.js"></script>
+</body>
+</html>

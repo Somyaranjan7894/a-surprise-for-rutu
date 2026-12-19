@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Surprise 1 — Digital Coloured ASCII Portrait crafted for RutuPrajna." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E"
+  />
+  <title>Surprise 1 · Digital Portrait for RutuPrajna</title>
+  <link rel="stylesheet" href="css/shared.css" />
+  <link rel="stylesheet" href="css/musicPlayer.css" />
+  <link rel="stylesheet" href="css/portrait.css" data-page-css />
+</head>
+<body class="page-portrait">
+  <div id="appStageRoot">
+  <div id="portraitLoader" class="page-loader is-visible" role="status" aria-live="polite">
+    <span class="page-loader-ring" aria-hidden="true"></span>
+    <span class="page-loader-text">Preparing your portrait…</span>
+  </div>
+
+  <header class="chapter-topbar">
+    <div class="topbar-left">
+      <a href="index.html" data-nav-to="index.html" class="pill-btn">← Welcome</a>
+      <div class="chapter-progress" aria-label="Surprise 1 of 3">
+        <span class="chapter-progress-label">Surprise 1 of 3</span>
+        <div id="chapterProgressDots" class="chapter-dots"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="skipPortraitBtn" class="pill-btn">Skip Animation</button>
+      <button type="button" id="replayPortraitTopBtn" class="pill-btn is-hidden">↻ Replay</button>
+    </div>
+  </header>
+
+  <main class="portrait-stage" id="portraitStage">
+    <canvas
+      id="portraitCanvas"
+      class="portrait-art-canvas"
+      aria-label="Coloured ASCII character portrait of RutuPrajna"
+    ></canvas>
+
+    <div id="portraitProgressBar" class="formation-thread" aria-hidden="true">
+      <div id="portraitProgressFill" class="formation-thread-fill"></div>
+    </div>
+
+    <section id="portraitRevealPanel" class="portrait-reveal-panel" aria-hidden="true">
+      <p class="portrait-note">
+        Every little character was placed just to make something special for you. ❤️
+      </p>
+      <h1 class="portrait-greeting">HAPPY BIRTHDAY, RUTUPRAJNA!</h1>
+      <div class="portrait-actions">
+        <a
+          href="bouquet.html"
+          data-nav-to="bouquet.html"
+          id="nextSurpriseBtn"
+          class="gift-cta-btn next-cta-gated"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          NEXT SURPRISE 💝
+        </a>
+        <button type="button" id="replayPortraitBtn" class="pill-btn">
+          ↻ Replay
+        </button>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script type="module" src="js/portraitPage.js"></script>
+</body>
+</html>

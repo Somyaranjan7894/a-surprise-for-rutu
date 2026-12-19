@@ -1,0 +1,374 @@
+/* ==========================================================================
+   Persistent Floating Background Music Player
+   Matches both Rose-Velvet (Pages 1, 2, 3, 5) and Golden (Pages 4, 6) themes.
+   ========================================================================== */
+
+.music-player-root {
+  --mp-accent: #f4b3ca;
+  --mp-accent-soft: rgba(244, 179, 202, 0.24);
+  --mp-accent-glow: rgba(244, 179, 202, 0.36);
+  --mp-border: rgba(255, 224, 236, 0.2);
+  --mp-bg: rgba(14, 10, 18, 0.78);
+  --mp-text: #fff5f8;
+  --mp-muted: rgba(245, 224, 232, 0.66);
+
+  position: fixed;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: var(--font-sans, "Segoe UI", system-ui, sans-serif);
+  pointer-events: none;
+}
+
+.music-player-root[data-theme="gold"] {
+  --mp-accent: #e8c06e;
+  --mp-accent-soft: rgba(232, 192, 110, 0.24);
+  --mp-accent-glow: rgba(232, 192, 110, 0.38);
+  --mp-border: rgba(247, 214, 148, 0.26);
+  --mp-bg: rgba(20, 13, 8, 0.82);
+  --mp-text: #fdf4e3;
+  --mp-muted: rgba(247, 228, 192, 0.68);
+}
+
+.music-player-root > * {
+  pointer-events: auto;
+}
+
+/* Main Floating Pill Bar */
+.music-player-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 10px;
+  border-radius: 999px;
+  background: var(--mp-bg);
+  border: 1px solid var(--mp-border);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  will-change: transform;
+  color: var(--mp-text);
+  transition:
+    border-color 240ms ease,
+    background-color 240ms ease,
+    opacity 220ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.music-player-bar:hover {
+  border-color: var(--mp-accent);
+}
+
+/* Subtle Animated 3-Bar Equalizer Icon */
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 18px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.music-eq-bar {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--mp-accent);
+  transition: height 200ms ease, opacity 200ms ease;
+  opacity: 0.65;
+}
+
+.music-eq-bar:nth-child(2) {
+  height: 7px;
+}
+
+.music-eq-bar:nth-child(3) {
+  height: 5px;
+}
+
+.music-player-root.is-playing .music-eq-bar {
+  opacity: 1;
+  animation: mpEqBounce 1.05s ease-in-out infinite alternate;
+}
+
+.music-player-root.is-playing .music-eq-bar:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.music-player-root.is-playing .music-eq-bar:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.music-player-root.is-playing .music-eq-bar:nth-child(3) {
+  animation-delay: 340ms;
+}
+
+@keyframes mpEqBounce {
+  0% {
+    height: 3.5px;
+  }
+  50% {
+    height: 13px;
+  }
+  100% {
+    height: 5px;
+  }
+}
+
+/* Transport Controls */
+.music-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mp-text);
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 160ms ease;
+}
+
+.mp-icon-btn:hover:not(:disabled) {
+  background: var(--mp-accent-soft);
+  color: #ffffff;
+}
+
+.mp-icon-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.mp-icon-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+
+.mp-icon-btn--play {
+  width: 30px;
+  height: 30px;
+  background: var(--mp-accent-soft);
+  border-color: var(--mp-border);
+  color: var(--mp-text);
+}
+
+.mp-icon-btn--play:hover:not(:disabled) {
+  background: var(--mp-accent);
+  color: #160a10;
+  box-shadow: 0 0 14px var(--mp-accent-glow);
+}
+
+.mp-icon-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  display: block;
+}
+
+/* Track Meta (Current Song Title + Chapter Subtitle) */
+.music-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 82px;
+  max-width: 152px;
+  padding: 0 4px;
+  overflow: hidden;
+}
+
+.music-track-title {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.music-track-sub {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+/* Volume Cluster */
+.music-volume-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.music-volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 62px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
+  cursor: pointer;
+}
+
+.music-volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--mp-accent);
+  box-shadow: 0 0 8px var(--mp-accent-glow);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.music-volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.music-volume-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: none;
+  background: var(--mp-accent);
+  box-shadow: 0 0 8px var(--mp-accent-glow);
+  cursor: pointer;
+}
+
+/* Mobile Compact Toggle FAB (hidden on desktop) */
+.music-mobile-fab {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--mp-bg);
+  border: 1px solid var(--mp-border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--mp-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 200ms ease, transform 180ms ease;
+}
+
+/* Subtle invitation glow when browser autoplay requires a visitor tap */
+.music-player-root.is-needs-gesture .mp-icon-btn--play,
+.music-player-root.is-needs-gesture .music-mobile-fab {
+  border-color: var(--mp-accent);
+  box-shadow: 0 0 18px var(--mp-accent-glow);
+  animation: mpGesturePulse 2s ease-in-out infinite;
+}
+
+@keyframes mpGesturePulse {
+  0%, 100% {
+    box-shadow: 0 0 8px var(--mp-accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 20px var(--mp-accent-glow);
+  }
+}
+
+.music-mobile-fab:hover {
+  border-color: var(--mp-accent);
+}
+
+.music-mobile-fab:active {
+  transform: scale(0.94);
+}
+
+.music-collapse-btn {
+  display: none;
+}
+
+/* Mobile Portrait & Landscape Layout: Docked neatly below topbar (top-right) so bottom CTAs & artwork stay 100% unobstructed */
+@media (max-width: 768px), (max-height: 500px) {
+  .music-player-root {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    max-width: calc(100vw - 24px);
+  }
+
+  .music-mobile-fab {
+    display: inline-flex;
+  }
+
+  .music-player-bar {
+    display: none;
+    border-radius: 18px;
+    padding: 9px 11px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    max-width: calc(100vw - 24px);
+    gap: 6px;
+  }
+
+  .music-player-root.is-mobile-open .music-player-bar {
+    display: flex;
+  }
+
+  .music-player-root.is-mobile-open .music-mobile-fab {
+    display: none;
+  }
+
+  .music-collapse-btn {
+    display: inline-flex;
+  }
+
+  .music-meta {
+    max-width: 132px;
+  }
+
+  .music-volume-wrap {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .music-volume-slider {
+    width: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-player-root.is-playing .music-eq-bar {
+    animation: none;
+    height: 9px;
+  }
+
+  .music-player-bar,
+  .mp-icon-btn,
+  .music-mobile-fab {
+    transition-duration: 60ms !important;
+  }
+}

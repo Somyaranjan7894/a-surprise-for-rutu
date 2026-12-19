@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta
+    name="description"
+    content="Digital ASCII Portrait — Birthday Edition for RutuPrajna: high-resolution coloured character portrait and interactive animated flower bouquet."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b0e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='34' fill='%2300ff88'%3E%40%3C/text%3E%3C/svg%3E"
+  />
+  <title>Happy Birthday, RutuPrajna — Digital ASCII Portrait</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="brand-title">DIGITAL_ASCII_PORTRAIT</h1>
+        <span class="brand-badge">BIRTHDAY EDITION // RUTUPRAJNA</span>
+      </div>
+      <div class="telemetry-bar" aria-live="polite">
+        <span class="telemetry-item">GRID <strong id="statGrid">—</strong></span>
+        <span class="telemetry-sep">/</span>
+        <span class="telemetry-item">GLYPHS <strong id="statGlyphs">—</strong></span>
+        <span class="telemetry-sep">/</span>
+        <span class="telemetry-item">PROCESS <strong id="statProcessTime">—</strong></span>
+        <span class="telemetry-sep">/</span>
+        <span class="telemetry-item">RENDER <strong id="statRenderTime">—</strong></span>
+        <span class="telemetry-sep">/</span>
+        <span class="telemetry-item">FPS <strong id="statFps">—</strong></span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="control-sidebar" aria-label="Portrait Controls">
+        <!-- Original Source Preview -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">01 // SOURCE</h2>
+            <label class="upload-trigger" for="imageUploadInput" title="Load a custom photograph (JPG, PNG, WEBP)">
+              LOAD FILE
+              <input
+                type="file"
+                id="imageUploadInput"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                hidden
+              />
+            </label>
+          </div>
+          <div class="source-preview-card">
+            <img
+              id="originalPreview"
+              class="source-preview-img"
+              alt="Original source photograph preview"
+            />
+            <div class="source-meta">
+              <span id="sourceFileName" class="meta-filename">Loading…</span>
+              <span id="sourceDimensions" class="meta-dims">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quality Presets -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">02 // QUALITY PRESET</h2>
+            <span id="qualityDesc" class="panel-hint">Detailed portrait</span>
+          </div>
+          <div class="preset-grid" id="qualityPresetGroup" role="group" aria-label="Rendering quality presets">
+            <button type="button" class="preset-btn" data-quality="LOW">LOW</button>
+            <button type="button" class="preset-btn" data-quality="MEDIUM">MED</button>
+            <button type="button" class="preset-btn is-active" data-quality="HIGH">HIGH</button>
+            <button type="button" class="preset-btn" data-quality="ULTRA">ULTRA</button>
+          </div>
+        </section>
+
+        <!-- Brightness Mapping Mode -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">03 // MAPPING &amp; DETAIL</h2>
+          </div>
+          <div class="mode-toggle" id="mappingModeGroup" role="group" aria-label="Brightness mapping mode">
+            <button
+              type="button"
+              class="mode-btn is-active"
+              data-mode="bright-dense"
+              title="Dense glyphs for bright regions, light glyphs for dark regions"
+            >
+              BRIGHT → DENSE
+            </button>
+            <button
+              type="button"
+              class="mode-btn"
+              data-mode="dark-dense"
+              title="Dense glyphs for dark regions, light glyphs for bright regions"
+            >
+              DARK → DENSE
+            </button>
+          </div>
+          <div class="mode-toggle mode-toggle--sub" id="distributionModeGroup" role="group" aria-label="Character distribution mode">
+            <button
+              type="button"
+              class="mode-btn is-active"
+              data-distribution="detail-aware"
+              title="Adaptive dynamic-range & edge-guided facial detail enhancement"
+            >
+              DETAIL-AWARE
+            </button>
+            <button
+              type="button"
+              class="mode-btn"
+              data-distribution="uniform"
+              title="Uniform linear luminance-to-glyph distribution"
+            >
+              UNIFORM
+            </button>
+          </div>
+        </section>
+
+        <!-- Formation Animation Controls -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">04 // FORMATION ANIMATION</h2>
+            <span id="animStageBadge" class="panel-hint">Idle</span>
+          </div>
+          <div class="anim-speed-row" id="animSpeedGroup" role="group" aria-label="Animation speed preset">
+            <button type="button" class="preset-btn" data-speed="SLOW">SLOW · 12s</button>
+            <button type="button" class="preset-btn is-active" data-speed="NORMAL">NORM · 8s</button>
+            <button type="button" class="preset-btn" data-speed="FAST">FAST · 5s</button>
+          </div>
+          <div class="anim-transport-row" role="group" aria-label="Animation playback controls">
+            <button type="button" id="animPlayBtn" class="anim-btn anim-btn--primary">PLAY</button>
+            <button type="button" id="animPauseBtn" class="anim-btn" disabled>PAUSE</button>
+            <button type="button" id="animResumeBtn" class="anim-btn" disabled>RESUME</button>
+            <button type="button" id="animReplayBtn" class="anim-btn">REPLAY</button>
+          </div>
+          <div class="anim-progress-track" aria-hidden="true">
+            <div id="animProgressFill" class="anim-progress-fill"></div>
+          </div>
+        </section>
+
+        <!-- Fine-Tuning Parameters -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">05 // PARAMETERS</h2>
+            <button type="button" id="resetBtn" class="reset-btn">RESET</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="densitySlider">Character Density</label>
+              <output id="densityValue" for="densitySlider">250 cols</output>
+            </div>
+            <input type="range" id="densitySlider" min="40" max="360" step="2" value="250" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="fontSizeSlider">Character Size</label>
+              <output id="fontSizeValue" for="fontSizeSlider">7.0 px</output>
+            </div>
+            <input type="range" id="fontSizeSlider" min="4" max="18" step="0.5" value="7" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="spacingSlider">Character Spacing</label>
+              <output id="spacingValue" for="spacingSlider">1.00×</output>
+            </div>
+            <input type="range" id="spacingSlider" min="0.85" max="1.35" step="0.01" value="1.00" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="brightnessSlider">Brightness</label>
+              <output id="brightnessValue" for="brightnessSlider">0</output>
+            </div>
+            <input type="range" id="brightnessSlider" min="-100" max="100" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="contrastSlider">Contrast</label>
+              <output id="contrastValue" for="contrastSlider">0</output>
+            </div>
+            <input type="range" id="contrastSlider" min="-100" max="100" step="1" value="0" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="colorIntensitySlider">Colour Intensity</label>
+              <output id="colorIntensityValue" for="colorIntensitySlider">1.00×</output>
+            </div>
+            <input type="range" id="colorIntensitySlider" min="0.50" max="1.50" step="0.02" value="1.00" />
+          </div>
+        </section>
+
+        <!-- High-Resolution Lossless PNG Export -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">06 // EXPORT PNG</h2>
+            <span class="panel-hint">Lossless 24-bit</span>
+          </div>
+          <div class="export-controls">
+            <div class="export-preset-row" id="exportPresetGroup" role="group" aria-label="Export resolution preset">
+              <button type="button" class="preset-btn" data-export="HD">2× HD</button>
+              <button type="button" class="preset-btn is-active" data-export="UHD_4K">3× 4K</button>
+              <button type="button" class="preset-btn" data-export="PRINT">4× PRINT</button>
+            </div>
+            <button type="button" id="exportPngBtn" class="export-btn">
+              DOWNLOAD HIGH-RES PNG
+            </button>
+          </div>
+        </section>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+          Initializing rendering engine…
+        </div>
+      </aside>
+
+      <!-- Primary Pure-ASCII Portrait Viewport -->
+      <section class="viewport-section" aria-label="Generated Character Portrait">
+        <div class="viewport-toolbar">
+          <div class="viewport-meta">
+            <span class="viewport-label">PURE GLYPH CANVAS</span>
+            <span id="canvasResolution" class="viewport-res">—</span>
+          </div>
+          <div class="viewport-actions">
+            <button type="button" id="zoomToggleBtn" class="toolbar-btn" title="Toggle between fit-to-screen and 1:1 native glyph inspection">
+              VIEW: FIT
+            </button>
+          </div>
+        </div>
+        <div class="canvas-stage" id="canvasStage">
+          <div id="stageLoader" class="stage-loader is-visible" role="status" aria-live="polite">
+            <span class="loader-ring" aria-hidden="true"></span>
+            <span id="stageLoaderText" class="loader-text">Preparing portrait canvas…</span>
+          </div>
+          <canvas
+            id="portraitCanvas"
+            class="portrait-canvas"
+            aria-label="Coloured ASCII character portrait rendered on HTML5 Canvas"
+          ></canvas>
+
+          <!-- Surprise 1 Completion: Birthday Greeting & Trigger for Surprise 2 -->
+          <div
+            id="birthdayRevealCard"
+            class="birthday-reveal-card"
+            aria-hidden="true"
+          >
+            <button
+              type="button"
+              id="closeGreetingBtn"
+              class="reveal-dismiss-btn"
+              aria-label="Hide birthday greeting card"
+              title="Hide card"
+            >
+              ×
+            </button>
+            <p class="reveal-eyebrow" id="revealEyebrow">FOR RUTUPRAJNA</p>
+            <h2 class="reveal-title" id="revealTitle">Happy Birthday, RutuPrajna! ✨</h2>
+            <p class="reveal-subtitle" id="revealSubtitle">
+              Built character by character — every tiny symbol placed just for you.
+            </p>
+            <button
+              type="button"
+              id="openBouquetSurpriseBtn"
+              class="surprise-cta-btn"
+            >
+              💝 ONE MORE SURPRISE FOR YOU
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Surprise 2: Dedicated Pure-Black Animated Flower Bouquet Stage -->
+  <div
+    id="bouquetOverlay"
+    class="bouquet-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="One More Surprise for RutuPrajna — Animated Flower Bouquet"
+    aria-hidden="true"
+  >
+    <canvas
+      id="bouquetCanvas"
+      class="bouquet-canvas"
+      aria-label="Animated pink lily and rose flower bouquet with flying Blue Morpho butterfly"
+    ></canvas>
+
+    <div id="bouquetLoader" class="stage-loader stage-loader--romantic" role="status" aria-live="polite">
+      <span class="loader-ring loader-ring--rose" aria-hidden="true"></span>
+      <span class="loader-text">Preparing your bouquet…</span>
+    </div>
+
+    <div class="bouquet-topbar">
+      <span id="bouquetStageLabel" class="bouquet-stage-pill">Stage 1 · Quiet Darkness</span>
+      <button
+        type="button"
+        id="bouquetQuickReturnBtn"
+        class="bouquet-ghost-btn"
+      >
+        ← Return to Portrait
+      </button>
+    </div>
+
+    <div id="bouquetMessageBox" class="bouquet-message-box" aria-hidden="true">
+      <p id="bouquetMessageLine1" class="bouquet-msg-quote">
+        A little bouquet for someone who makes the world more beautiful.
+      </p>
+      <p id="bouquetMessageLine2" class="bouquet-msg-signature">
+        Happy Birthday, RutuPrajna! ❤️
+      </p>
+      <div class="bouquet-actions">
+        <button type="button" id="replayBouquetBtn" class="bouquet-action-btn bouquet-action-btn--primary">
+          ↻ Replay Bouquet
+        </button>
+        <button type="button" id="returnToPortraitBtn" class="bouquet-action-btn">
+          ← Return to Portrait
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

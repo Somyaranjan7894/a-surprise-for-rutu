@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "fadeInMs": 950,
+    "fadeOutMs": 420,
+    "sectionEndFadeMs": 1600,
+    "blessingsAutoFadeOut": true
+  },
+  "landing": {
+    "src": "assets/audio/landing/birthday-intro.mp3",
+    "title": "Birthday Celebration",
+    "start": 0,
+    "end": 30.5,
+    "volume": 0.35,
+    "loopSection": true
+  },
+  "portrait": {
+    "src": "assets/audio/portrait/Mehbooba Main Deewana, I Just Wanna Tell You Jaana, Rito Riba, Qabil E Tareef Tu,Dilruba dilnasheen.m4a",
+    "title": "Mehbooba · Dilruba Dilnasheen",
+    "start": 34.4,
+    "end": 68.4,
+    "volume": 0.30,
+    "loopSection": false
+  },
+  "bouquet": {
+    "src": "assets/audio/bouquet/Elliot James Reay - I Think They Call This Love (Official Music Video).mp3",
+    "title": "I Think They Call This Love",
+    "start": 32.8,
+    "end": 64.2,
+    "volume": 0.35,
+    "loopSection": false
+  },
+  "chocolate": {
+    "src": "assets/audio/chocolate/O Sanam Akhil Sachdeva 320 Kbps.mp3",
+    "title": "O Sanam",
+    "start": 96.6,
+    "end": 128.6,
+    "volume": 0.35,
+    "loopSection": false
+  },
+  "wishes": {
+    "src": "assets/audio/wishes/Dooron Dooron Unplugged Paresh Pahuja 320 Kbps.m4a",
+    "title": "Dooron Dooron (Unplugged)",
+    "start": 32.0,
+    "end": 67.2,
+    "volume": 0.25,
+    "loopSection": false
+  },
+  "blessings": {
+    "src": "assets/audio/blessings/peaceful-jagannath-instrumental.mp3",
+    "title": "Jagannath Devotional Flute",
+    "start": 0,
+    "end": 55.5,
+    "volume": 0.25,
+    "loopSection": false
+  }
+}

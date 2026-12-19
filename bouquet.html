@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Surprise 2 — Animated Pink Lily & Rose Bouquet for RutuPrajna." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='32'%3E%F0%9F%8C%B7%3C/text%3E%3C/svg%3E"
+  />
+  <title>Surprise 2 · A Bouquet for Rutu 🌷</title>
+  <link rel="stylesheet" href="css/shared.css" />
+  <link rel="stylesheet" href="css/musicPlayer.css" />
+  <link rel="stylesheet" href="css/bouquet.css" data-page-css />
+</head>
+<body class="page-bouquet">
+  <div id="appStageRoot">
+  <div id="bouquetLoader" class="page-loader is-visible" role="status" aria-live="polite">
+    <span class="page-loader-ring" aria-hidden="true"></span>
+    <span class="page-loader-text">Gathering flowers for you…</span>
+  </div>
+
+  <header class="chapter-topbar">
+    <div class="topbar-left">
+      <a href="portrait.html" data-nav-to="portrait.html" class="pill-btn">← Portrait</a>
+      <div class="chapter-progress" aria-label="Surprise 2 of 3">
+        <span class="chapter-progress-label">Surprise 2 of 3</span>
+        <div id="chapterProgressDots" class="chapter-dots"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="skipBouquetBtn" class="pill-btn">Skip Animation</button>
+    </div>
+  </header>
+
+  <main class="bouquet-stage">
+    <canvas
+      id="bouquetCanvas"
+      class="bouquet-full-canvas"
+      aria-label="Animated bouquet of pink lilies, blush roses, and a flying Blue Morpho butterfly"
+    ></canvas>
+
+    <section id="bouquetRevealPanel" class="bouquet-reveal-panel" aria-hidden="true">
+      <p class="bouquet-quote">
+        A little bouquet for someone who makes the world more beautiful.
+      </p>
+      <h1 class="bouquet-signature">Happy Birthday, Rutu! 🌷❤️</h1>
+      <div class="bouquet-panel-actions">
+        <a
+          href="chocolate.html"
+          data-nav-to="chocolate.html"
+          id="openAnotherGiftBtn"
+          class="gift-cta-btn next-cta-gated"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          OPEN ANOTHER GIFT 🍫
+        </a>
+        <button type="button" id="replayBouquetBtn" class="pill-btn">
+          ↻ Replay Bouquet
+        </button>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <script type="module" src="js/bouquetPage.js"></script>
+</body>
+</html>
